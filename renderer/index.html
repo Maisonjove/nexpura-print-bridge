@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexpura Print Bridge — Settings</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #1a2e1a;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      color: #52B788;
+      font-size: 18px;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      font-size: 13px;
+      margin: 0 0 16px;
+    }
+
+    #status-bar {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+
+    #status-bar.ok    { background: #1a3a2a; color: #52B788; }
+    #status-bar.error { background: #3a1a1a; color: #f87171; }
+
+    .section {
+      background: #243324;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section h2 {
+      font-size: 14px;
+      color: #52B788;
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #ccc;
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+
+    label:first-of-type { margin-top: 0; }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #3a4f3a;
+      background: #1a2e1a;
+      color: #fff;
+      font-size: 13px;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: #52B788;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row > div { flex: 1; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary   { background: #52B788; color: #fff; }
+    .btn-primary:hover { background: #3da870; }
+    .btn-secondary { background: #2e432e; color: #ccc; border: 1px solid #3a4f3a; }
+    .btn-secondary:hover { background: #374e37; }
+
+    .feedback {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .feedback.ok    { background: #1a3a2a; color: #52B788; display: block; }
+    .feedback.error { background: #3a1a1a; color: #f87171; display: block; }
+
+    .save-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🖨 Nexpura Print Bridge</h1>
+  <p class="subtitle">Version 1.0.0 — Listening on port 9100</p>
+
+  <div id="status-bar" class="ok">✓ Bridge is running — Nexpura can print</div>
+
+  <!-- Receipt Printer -->
+  <div class="section">
+    <h2>Receipt Printer</h2>
+
+    <label for="receipt-printer">Printer</label>
+    <select id="receipt-printer"><option value="">— Loading printers… —</option></select>
+
+    <div class="row">
+      <div>
+        <label for="receipt-width">Paper Width</label>
+        <select id="receipt-width">
+          <option value="58">58 mm</option>
+          <option value="80" selected>80 mm</option>
+        </select>
+      </div>
+      <div>
+        <label for="receipt-cut">Auto-cut</label>
+        <select id="receipt-cut">
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="testReceipt()">🖨 Test Receipt</button>
+    </div>
+    <div id="receipt-feedback" class="feedback"></div>
+  </div>
+
+  <!-- Label Printer -->
+  <div class="section">
+    <h2>Label Printer</h2>
+
+    <label for="label-printer">Printer</label>
+    <select id="label-printer"><option value="">— Loading printers… —</option></select>
+
+    <label for="label-type">Printer Type / Language</label>
+    <select id="label-type">
+      <option value="zebra">Zebra (ZPL)</option>
+      <option value="tsc">TSC (TSPL)</option>
+      <option value="dymo">DYMO (via OS)</option>
+      <option value="brother">Brother (via OS)</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label for="label-width">Label Width (mm)</label>
+        <input type="number" id="label-width" value="50" min="10" max="200" />
+      </div>
+      <div>
+        <label for="label-height">Label Height (mm)</label>
+        <input type="number" id="label-height" value="25" min="10" max="200" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="testLabel()">🖨 Test Label</button>
+    </div>
+    <div id="label-feedback" class="feedback"></div>
+  </div>
+
+  <!-- Save -->
+  <div class="save-row">
+    <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+    <div id="save-feedback" class="feedback" style="margin-top:0;"></div>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>
